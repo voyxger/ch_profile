@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character File</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <b>CHARACTER FILE</b><span id="status" role="status"></span>
+  <nav>
+    <button id="save">지금 저장</button>
+    <button id="backup">백업 파일(JSON)</button>
+    <label class="btn">불러오기<input id="load" type="file" accept=".json,application/json" hidden></label>
+    <button id="copy">티스토리용 HTML 복사</button>
+    <button id="down">HTML 다운로드</button>
+    <button id="wipe">전체 삭제</button>
+  </nav>
+</header>
+<main>
+  <div id="editor"></div>
+  <div id="preview" aria-label="미리보기"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
