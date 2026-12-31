@@ -18,9 +18,12 @@ button:hover,.btn:hover{background:var(--soft)}
 
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
 #editor,#preview{overflow:auto}
-#editor{padding:8px 28px 80px}
-.panel-controls{display:flex;justify-content:flex-end;gap:6px;padding:8px 0 12px;border-bottom:1px solid var(--line)}
-.panel-controls button{border:1px solid var(--line)}
+#editor{padding:0 28px 80px}
+.panel-controls{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;gap:6px;padding:12px 0;background:#fff;border-bottom:1px solid var(--line)}
+.panel-controls button,#chapter-jump{border:1px solid var(--line)}
+#chapter-jump{min-width:0;max-width:180px;flex:1;margin-right:auto;height:28px;padding:0 6px;border-radius:5px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+#chapter-jump:hover{background:var(--soft)}
+#editor details :is(summary,button,input,textarea){scroll-margin-top:56px}
 #preview{background:var(--soft);padding:28px}
 #preview>div{box-shadow:0 0 0 1px var(--line)}
 

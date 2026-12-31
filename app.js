@@ -16,7 +16,7 @@ const LOOK = ['look', '외관', '', 1];
 /* [제목, 영문, 항목들]  항목: "소제목" 또는 [키, 라벨, 안내, 긴글=1] */
 const S = [
 ['신상 정보','Identification',[...ID_ROWS.flat().map(([key, label, editorLabel = label]) => [key, editorLabel]), LOOK]],
-['상세 정보','Profile',['성격',['mbti','MBTI'],['habitSpeech','말버릇'],['personality','성격 상세','',1],'신념',['motto','좌우명'],['align','선악 성향'],['values','가치관','',1],['pursuit','인생에서 추구하는 것','',1],'판단 기준',['priority','최우선 판단 기준','돈, 명예, 건강, 사랑, 자유 등'],['priorityD','상세 설명','',1],'능력',['ability','특출난 능력'],['abilityD','상세 및 부연 설명','',1],['pros','장점','성격적, 능력적 장점',1],['cons','단점','성격적, 능력적 결함',1],'건강',['health','총체적 건강 상태'],['diet','식습관'],['smokeH','흡연 여부'],['drinkH','음주 여부'],['disease','보유 질병과 병증','',1],'트라우마',['trauma','회피·집착 대상, 공포증'],['traumaW','원인','',1],['traumaS','증세','',1],['traumaL','심각도'],'이력',['edu','학력','',1],['career','이력','',1],['hobby','취미','',1],['special','특이사항','',1]]],
+['상세 정보','Profile',['성격',['mbti','MBTI'],['habitSpeech','말버릇'],['personality','성격 상세','',1],'신념',['motto','좌우명'],['align','선악 성향'],['values','가치관','',1],['pursuit','인생에서 추구하는 것','',1],'판단 기준',['priority','최우선 판단 기준','돈, 명예, 건강, 사랑, 자유 등'],['priorityD','상세 설명','',1],'능력',['ability','특출난 능력'],['abilityD','상세 및 부연 설명','',1],['pros','장점','성격적, 능력적 장점',1],['cons','단점','성격적, 능력적 결함',1],'건강',['health','총체적 건강 상태'],['diet','식습관'],['smokeH','흡연 여부'],['drinkH','음주 여부'],['disease','보유 질병과 병증','',1],'트라우마',['trauma','회피·집착 대상, 공포증'],['traumaW','원인','',1],['traumaS','증세','',1],['traumaL','심각도'],'이력',['edu','학력','',1],['career','이력','',1],['special','특이사항','',1]]],
 ['감정과 반응','Emotional Responses',[
   '감정 표현',
   ['joy','기쁠 때','',1], ['sadness','슬플 때','',1], ['anger','화났을 때','',1],
@@ -65,7 +65,7 @@ const S = [
   ['conflict','갈등 해결 방식','',1], ['apology','사과하는 방식','',1],
   ['forgiveness','용서의 기준','',1], ['cutoff','관계를 끊는 기준','',1]
 ]],
-['선호','Preferences',[['like','선호 사항','',1],['dislike','불호 사항','',1]]],
+['선호','Preferences',[['like','선호 사항','',1],['dislike','불호 사항','',1],['hobby','취미','',1]]],
 ['입맛','Palate',[['taste','선호하는 맛','예: 단맛, 쓴맛'],['picky','편식','예: 가지, 당근'],['amount','식사량','대식가 / 소식가'],['coffee','커피','예: 아메리카노'],['alcohol','술','예: 소주, 무알콜'],['limit','주량','예: 소주 기준 2병'],['tobacco','담배','예: 0.3mg 하루 1갑, 비흡연']]],
 ['인생 타임라인','Timeline',[]],
 ['소지품과 상징·이미지','Belongings & Motifs',[
@@ -199,6 +199,14 @@ function input(obj, [key, label, hint, long]) {
   return wrap;
 }
 
+const chapterPanels = () => [...$('editor').querySelectorAll('details[data-chapter]')];
+
+function refreshChapterJump() {
+  const jump = $('chapter-jump');
+  jump.replaceChildren(new Option('챕터 바로가기', ''));
+  for (const [title, id] of orderedChapters()) jump.add(new Option(title, id));
+}
+
 function addChapterHandle(panel, title) {
   const editor = $('editor');
   const handle = el(document, 'button');
@@ -210,18 +218,18 @@ function addChapterHandle(panel, title) {
   handle.onclick = e => e.preventDefault();
   panel.firstChild.prepend(handle);
 
-  const panels = () => [...editor.querySelectorAll('details[data-chapter]')];
   const moveBefore = target => {
     if (target === panel || target === panel.nextElementSibling) return;
     editor.insertBefore(panel, target);
-    data.order = panels().map(p => p.dataset.chapter);
+    data.order = chapterPanels().map(p => p.dataset.chapter);
+    refreshChapterJump();
     render();
     changed();
   };
   handle.onkeydown = e => {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
-    const all = panels(), i = all.indexOf(panel);
+    const all = chapterPanels(), i = all.indexOf(panel);
     if (e.key === 'ArrowUp' && i > 0) moveBefore(all[i - 1]);
     if (e.key === 'ArrowDown' && i < all.length - 1) moveBefore(all[i + 2] || null);
     handle.focus({ preventScroll: true });
@@ -232,10 +240,11 @@ function addChapterHandle(panel, title) {
     if (!start.isPrimary || start.button !== 0) return;
     start.preventDefault();
     handle.setPointerCapture(start.pointerId);
-    const all = panels();
+    const all = chapterPanels();
     const ghost = el(document, 'div', '', title);
     ghost.className = 'chapter-ghost';
     const scroller = getComputedStyle(editor).overflowY === 'auto' ? editor : document.scrollingElement;
+    const controls = editor.querySelector('.panel-controls');
     let y = start.clientY, frame, target, marker;
     const update = () => {
       target = all.find(p => {
@@ -248,7 +257,7 @@ function addChapterHandle(panel, title) {
     };
     const scroll = () => {
       const box = editor.getBoundingClientRect();
-      const top = Math.max(0, box.top), bottom = Math.min(innerHeight, box.bottom);
+      const top = Math.max(0, controls.getBoundingClientRect().bottom), bottom = Math.min(innerHeight, box.bottom);
       const dy = Math.min(0, y - top - 44) + Math.max(0, y - bottom + 44);
       if (dy) {
         scroller.scrollTop += Math.max(-16, Math.min(16, dy / 3));
@@ -290,15 +299,30 @@ function form() {
   root.textContent = '';
   const controls = el(document, 'div');
   controls.className = 'panel-controls';
+  const jump = el(document, 'select');
+  jump.id = 'chapter-jump';
+  jump.setAttribute('aria-label', '챕터 바로가기');
+  jump.onchange = () => {
+    const target = chapterPanels().find(p => p.dataset.chapter === jump.value);
+    if (!target) return;
+    jump.value = '';
+    target.open = true;
+    const summary = target.querySelector('summary');
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: 'start' });
+  };
+  controls.append(jump);
   for (const [label, open] of [['전체 펼치기', true], ['전체 접기', false]]) {
     const button = el(document, 'button', '', label);
     button.type = 'button';
     button.onclick = () => {
       root.querySelectorAll('details').forEach(panel => { panel.open = open; });
+      if (!open && controls.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
     };
     controls.append(button);
   }
   root.append(controls);
+  refreshChapterJump();
   const panel = (title, open) => {
     const d = el(document, 'details');
     d.open = open;
